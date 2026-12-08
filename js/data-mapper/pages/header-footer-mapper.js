@@ -125,15 +125,6 @@ class HeaderFooterMapper extends BaseDataMapper {
                 window.open(realtimeBookingUrl, '_blank');
             });
         });
-
-        // 모바일 플로팅 예약 버튼에도 같은 링크 설정
-        const floatingBookBtn = document.querySelector('.mobile-floating-book-btn');
-        if (floatingBookBtn) {
-            floatingBookBtn.setAttribute('data-realtime-booking-url', realtimeBookingUrl);
-            floatingBookBtn.addEventListener('click', () => {
-                window.open(realtimeBookingUrl, '_blank');
-            });
-        }
     }
 
     /**
@@ -444,7 +435,7 @@ class HeaderFooterMapper extends BaseDataMapper {
     mapFooterRuralStayMark() {
         const footer = this.safeGet(this.data, 'homepage.customFields.footer') || {};
         const marks = Array.isArray(footer.ruralStayMarks)
-            ? footer.ruralStayMarks.slice(0, 2)
+            ? footer.ruralStayMarks.slice(0, 3)
             : [footer.ruralStayMark];
         const count = marks.filter(mark => mark && mark.url).length;
 
@@ -454,8 +445,8 @@ class HeaderFooterMapper extends BaseDataMapper {
                 const mark = marks[index];
                 const url = mark && mark.url ? String(mark.url) : '';
                 img.style.display = url ? 'inline-block' : 'none';
-                img.style.maxWidth = count > 1 ? 'calc((100% - 12px) / 2)' : '';
-                img.style.marginLeft = index && url && marks[0] && marks[0].url ? '12px' : '';
+                img.style.maxWidth = count > 1 ? 'calc((100% - ' + 12 * (count - 1) + 'px) / ' + count + ')' : '';
+                img.style.marginLeft = url && marks.slice(0, index).some(function (prev) { return prev && prev.url; }) ? '12px' : '';
                 if (!url) {
                     img.removeAttribute('src');
                     return;
@@ -640,6 +631,11 @@ class HeaderFooterMapper extends BaseDataMapper {
         if (!this.isDataLoaded) {
             console.error('Cannot map header/footer: data not loaded');
             return;
+        }
+
+        // 우측 하단 예약하기 · 상담하기 (js/trip-float-buttons.js, 전 template-* 공통)
+        if (window.TripFloatButtons) {
+            window.TripFloatButtons.render(this.data.property || {});
         }
 
         // 동시에 실행

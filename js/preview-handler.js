@@ -450,7 +450,8 @@ class PreviewHandler {
             'reservation': 'reservation.html',
             'directions': 'directions.html',
             'nearbyAttractions': 'nearby-attractions.html',
-            'layoutMap': 'layout-map.html'
+            'layoutMap': 'layout-map.html',
+            'landing': 'landing.html'
         };
 
         const targetPage = pageMap[messageData.page];
@@ -558,6 +559,13 @@ class PreviewHandler {
                     mapper = new LayoutMapMapper();
                 }
                 break;
+            case 'landing':
+                if (window.LandingMapper) {
+                    mapper = new LandingMapper();
+                }
+                break;
+            case '404': // 매핑할 본문이 없다 — 헤더/푸터만 매핑한다
+                break;
             default:
                 return;
         }
@@ -582,6 +590,9 @@ class PreviewHandler {
                 // layoutMap 초기화 로직 (필요시)
             }
         }
+
+        // landing 은 헤더/푸터가 없는 페이지라 여기서 끝낸다
+        if (currentPage === 'landing') return;
 
         // Header & Footer 매핑 (모든 페이지에서 공통 실행)
         // 헤더 DOM이 로드될 때까지 대기
@@ -753,7 +764,7 @@ class PreviewHandler {
         }
 
         // 지원하는 페이지 확인
-        const supportedPages = ['index', 'main', 'room', 'facility', 'reservation', 'directions'];
+        const supportedPages = ['index', 'main', 'room', 'facility', 'reservation', 'directions', 'landing'];
         if (!supportedPages.includes(page)) {
             return;
         }
@@ -861,6 +872,10 @@ class PreviewHandler {
                 const mapper = this.createMapper(ReservationMapper);
                 mapper.mapPage();
             }
+        } else if (page === 'landing') {
+            if (window.LandingMapper) {
+                this.createMapper(LandingMapper).mapPage();
+            }
         } else if (page === 'directions') {
             if (window.DirectionsMapper) {
                 const mapper = this.createMapper(DirectionsMapper);
@@ -911,6 +926,9 @@ class PreviewHandler {
         if (path.includes('directions.html')) return 'directions';
         if (path.includes('nearby-attractions.html')) return 'nearbyAttractions';
         if (path.includes('layout-map.html')) return 'layoutMap';
+        if (path.includes('landing.html')) return 'landing';
+        // 404 를 index 로 보면 「이미 홈」으로 여겨 미리보기 홈 탭이 안 움직인다
+        if (path.includes('404.html')) return '404';
 
         // 루트 경로 또는 기본값으로 index 처리
         return 'index';
@@ -990,7 +1008,8 @@ class PreviewHandler {
             'reservation': 'ReservationMapper',
             'directions': 'DirectionsMapper',
             'nearbyAttractions': 'NearbyAttractionsMapper',
-            'layoutMap': 'LayoutMapMapper'
+            'layoutMap': 'LayoutMapMapper',
+            'landing': 'LandingMapper'
         };
 
         const mapperClass = mapperConfig[currentPage];
